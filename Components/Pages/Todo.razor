@@ -1,0 +1,154 @@
+﻿@page "/todo"
+@rendermode InteractiveServer
+@using System.Collections.Generic
+
+<h2>My Tasks</h2>
+
+<div class="input-row">
+    <input type="text"
+           value="@newTask"
+           @oninput="@(e => newTask = e.Value.ToString())"
+           @onkeydown="HandleEnter"
+           placeholder="Add a new task..." />
+    <button @onclick="AddTask">Add</button>
+</div>
+
+@if (tasks.Count > 0)
+{
+    <ul>
+        @for (int i = 0; i < tasks.Count; i++)
+        {
+            int index = i;
+            <li>
+                <span>@tasks[index]</span>
+                <button class="remove-btn" @onclick="() => RemoveTask(index)">&#x2715;</button>
+            </li>
+        }
+    </ul>
+
+    <div class="footer">
+        <span class="count">@tasks.Count task@(tasks.Count != 1 ? "s" : "")</span>
+        <button class="clear-btn" @onclick="ClearAll">&#x1F5D1; Clear All</button>
+    </div>
+}
+
+@code {
+    private string newTask = "";
+    private List<string> tasks = new List<string>();
+
+    private void AddTask()
+    {
+        if (!string.IsNullOrWhiteSpace(newTask))
+        {
+            tasks.Add(newTask.Trim());
+            newTask = "";
+        }
+    }
+
+    private void RemoveTask(int index)
+    {
+        tasks.RemoveAt(index);
+    }
+
+    private void ClearAll()
+    {
+        tasks.Clear();
+    }
+
+    private void HandleEnter(KeyboardEventArgs e)
+    {
+        if (e.Key == "Enter")
+        {
+            AddTask();
+        }
+    }
+}
+
+<style>
+    h2 {
+        font-size: 22px;
+        font-weight: 500;
+        margin-bottom: 20px;
+    }
+
+    .input-row {
+        display: flex;
+        gap: 8px;
+        margin-bottom: 16px;
+    }
+
+    input[type="text"] {
+        flex: 1;
+        padding: 10px 14px;
+        font-size: 15px;
+        border: 1px solid #ccc;
+        border-radius: 8px;
+        outline: none;
+    }
+
+        input[type="text"]:focus {
+            border-color: #111;
+        }
+
+    button {
+        padding: 10px 18px;
+        font-size: 15px;
+        background: #111;
+        color: #fff;
+        border: none;
+        border-radius: 8px;
+        cursor: pointer;
+    }
+
+    ul {
+        list-style: none;
+        padding: 0;
+        margin: 0 0 12px;
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+    }
+
+    li {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 10px 14px;
+        border: 1px solid #e0e0e0;
+        border-radius: 8px;
+        font-size: 15px;
+    }
+
+    .remove-btn {
+        background: none;
+        color: #999;
+        border: none;
+        font-size: 15px;
+        padding: 2px 6px;
+        cursor: pointer;
+    }
+
+    .footer {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding-top: 12px;
+        border-top: 1px solid #e0e0e0;
+        margin-top: 4px;
+    }
+
+    .count {
+        font-size: 13px;
+        color: #888;
+    }
+
+    .clear-btn {
+        background: #fff;
+        color: #c0392b;
+        border: 1px solid #c0392b;
+        font-size: 14px;
+        padding: 8px 16px;
+        border-radius: 8px;
+        cursor: pointer;
+    }
+</style>
